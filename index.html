@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>TurboCricket Academy | 10 Epic Episodes</title>
+  <style>
+    :root {
+      --bg: #0b1224;
+      --card: #15213e;
+      --card2: #1c2c52;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #facc15;
+      --green: #22c55e;
+      --blue: #38bdf8;
+      --purple: #a855f7;
+      --red: #f43f5e;
+      --orange: #fb923c;
+      --border: #2a3e6b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, #0b1224 55%, #070b16 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    input { user-select: text; }
+    .app { max-width: 560px; margin: 0 auto; padding: 10px 12px 26px; }
+
+    .hud {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: rgba(21,33,62,0.92); border: 1px solid var(--border);
+      border-radius: 16px; padding: 8px 10px; margin-bottom: 10px;
+      position: sticky; top: 6px; z-index: 40; backdrop-filter: blur(8px);
+    }
+    .stats { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: #0f1a33; border: 1px solid var(--border);
+      padding: 4px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .pill.gold { color: var(--gold); }
+    .pill.fire { color: var(--orange); }
+    .pill.star { color: #fde047; }
+    .icon-btn {
+      background: #1c2c52; border: 1px solid var(--border); color: #fff;
+      border-radius: 10px; padding: 6px 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero {
+      background: linear-gradient(135deg, #065f46 0%, #1d4ed8 55%, #6d28d9 100%);
+      border-radius: 22px; padding: 18px 16px; text-align: center;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.18);
+      margin-bottom: 12px;
+    }
+    .hero h1 { margin: 0; font-size: 26px; letter-spacing: 0.3px; }
+    .hero p { margin: 6px 0 12px; font-size: 13px; color: #e2e8f0; }
+    .name-row { display: flex; gap: 8px; justify-content: center; max-width: 340px; margin: 0 auto; }
+    .name-row input {
+      flex: 1; padding: 9px 12px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3);
+      background: rgba(15,23,42,0.55); color: #fff; font-size: 14px; font-weight: 700; outline: none; text-align: center;
+    }
+
+    .nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .big-btn {
+      border: none; border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 800;
+      cursor: pointer; color: #fff; display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28); transition: transform 0.1s;
+    }
+    .big-btn:active { transform: scale(0.96); }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #22c55e); }
+    .btn-blue { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #082f49; }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #facc15); color: #1c1917; }
+    .btn-purple { background: linear-gradient(135deg, #7e22ce, #a855f7); }
+    .btn-slate { background: #26375f; border: 1px solid var(--border); }
+
+    .ep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .ep-card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 12px 10px; cursor: pointer; position: relative; transition: transform 0.12s, border-color 0.2s;
+    }
+    .ep-card:active { transform: scale(0.97); }
+    .ep-card.cricket { border-color: #16a34a; background: linear-gradient(160deg, #0e2c26, #15213e); }
+    .ep-card.racing { border-color: #0284c7; background: linear-gradient(160deg, #132548, #1c1f40); }
+    .ep-card.finale { grid-column: span 2; border-color: var(--gold); background: linear-gradient(135deg, #3b2606, #1f1747, #0d3328); }
+    .ep-card.locked { opacity: 0.48; filter: grayscale(0.4); }
+    .ep-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .ep-tag {
+      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+    }
+    .ep-title { font-size: 14px; font-weight: 800; margin: 2px 0; line-height: 1.25; }
+    .ep-sub { font-size: 11px; color: var(--muted); }
+    .ep-stars { font-size: 13px; margin-top: 6px; letter-spacing: 1px; }
+
+    .stage-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 12.5px; font-weight: 700;
+    }
+    .progress-track { width: 100%; height: 8px; background: #0f1a33; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #38bdf8, #facc15); transition: width 0.3s; }
+
+    .quiz-card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 20px; padding: 16px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .subj-badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .subj-EN { background: #1e3a8a; color: #bfdbfe; }
+    .subj-MA { background: #7c2d12; color: #fed7aa; }
+    .subj-IT { background: #581c87; color: #e9d5ff; }
+    .q-text { font-size: 17px; font-weight: 800; line-height: 1.4; margin: 0 0 14px; }
+    .opts { display: grid; grid-template-columns: 1fr; gap: 9px; }
+    .opt-btn {
+      width: 100%; text-align: left; background: var(--card2); border: 2px solid var(--border);
+      color: #fff; padding: 12px 13px; border-radius: 13px; font-size: 14.5px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background 0.15s, border-color 0.15s;
+    }
+    .opt-btn .letter {
+      width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,0.12);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+    }
+    .opt-btn.correct { background: #14532d; border-color: #22c55e; }
+    .opt-btn.wrong { background: #4c0519; border-color: #f43f5e; }
+    .opt-btn:disabled { cursor: default; }
+
+    .feedback {
+      margin-top: 12px; border-radius: 14px; padding: 11px 12px; font-size: 13.5px; line-height: 1.45;
+      display: none;
+    }
+    .feedback.ok { display: block; background: rgba(22,163,74,0.2); border: 1px solid #22c55e; color: #dcfce7; }
+    .feedback.no { display: block; background: rgba(244,63,94,0.18); border: 1px solid #f43f5e; color: #ffe4e6; }
+
+    .canvas-wrap {
+      position: relative; background: #070e1d; border: 2px solid var(--border);
+      border-radius: 20px; overflow: hidden; box-shadow: 0 8px 26px rgba(0,0,0,0.45);
+    }
+    canvas { display: block; width: 100%; height: auto; touch-action: none; }
+    .power-banner {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: rgba(15,23,42,0.82); border: 1px solid rgba(255,255,255,0.25); white-space: nowrap;
+      pointer-events: none;
+    }
+    .power-banner.boost { background: linear-gradient(90deg, #d97706, #facc15); color: #1c1917; border: none; }
+    .action-controls { display: flex; gap: 10px; margin-top: 10px; }
+    .ctrl-btn {
+      flex: 1; padding: 15px 10px; border-radius: 16px; border: none; font-size: 17px; font-weight: 900;
+      cursor: pointer; color: #fff; box-shadow: 0 5px 14px rgba(0,0,0,0.35);
+    }
+    .ctrl-btn:active { transform: scale(0.95); }
+    .ctrl-hit { background: linear-gradient(135deg, #d97706, #facc15); color: #1c1917; font-size: 19px; }
+    .ctrl-steer { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #082f49; }
+
+    .card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 20px; padding: 16px;
+      margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+    }
+    .shop-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--card2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .fact-box {
+      background: rgba(56,189,248,0.12); border: 1px solid #38bdf8;
+      border-radius: 14px; padding: 11px 12px; font-size: 13px; color: #e0f2fe; margin: 12px 0; line-height: 1.5;
+    }
+    .cert {
+      background: linear-gradient(135deg, #1e1b4b, #312e81, #064e3b);
+      border: 4px double var(--gold); border-radius: 22px; padding: 22px 16px; text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .cert h2 { color: var(--gold); margin: 4px 0; font-size: 24px; }
+    .cert .kid { font-size: 28px; font-weight: 900; color: #fff; margin: 8px 0; text-decoration: underline; text-decoration-color: #facc15; }
+    .badge-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .footer-safe { text-align: center; font-size: 11px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+  </style>
+</head>
+<body translate="no" class="notranslate">
+<div class="app">
+
+  <div class="hud">
+    <div class="stats">
+      <span class="pill gold">🪙 <span id="hudCoins">0</span></span>
+      <span class="pill star">⭐ <span id="hudStars">0</span>/30</span>
+      <span class="pill fire">🔥 <span id="hudStreak">0</span></span>
+    </div>
+    <div style="display:flex; gap:5px;">
+      <button class="icon-btn" id="btnHomeTop" title="Episodes">🏠</button>
+      <button class="icon-btn" id="btnMute" title="Sound">🔊</button>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <section id="scrHome" class="screen active">
+    <div class="hero">
+      <h1>🏏 TurboCricket Academy 🏎️</h1>
+      <p>10 Epic Episodes • English • Math • IT & Cyber Safety<br/>Class 6 Champion Edition • Zero Ads • 100% Safe</p>
+      <div class="name-row">
+        <input id="playerName" type="text" maxlength="18" placeholder="Enter Champion Name" />
+        <button class="big-btn btn-gold" id="btnSaveName" style="padding:9px 14px;">Save</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="big-btn btn-purple" id="btnOpenShop">🛍️ Bat & Car Shop</button>
+      <button class="big-btn btn-gold" id="btnOpenCert">🏆 Certificate</button>
+    </div>
+
+    <div class="ep-grid" id="epGrid"></div>
+
+    <div class="footer-safe">
+      100% Kid-Safe • No Ads • No Internet Needed • Progress Auto-Saved on Device<br/>
+      English + Math + Computer & Online Safety for Grade 6
+    </div>
+  </section>
+
+  <!-- SHOP SCREEN -->
+  <section id="scrShop" class="screen">
+    <div class="card">
+      <h2 style="margin:0 0 4px;">🛍️ Champion Garage & Kit Shop</h2>
+      <p style="margin:0 0 12px; color:var(--muted); font-size:12.5px;">Earn coins by answering smartly, hitting SIXES & collecting Nitro Coins! (Zero real money)</p>
+      <h3 style="margin:8px 0 6px; color:var(--green);">🏏 Cricket Bats</h3>
+      <div id="shopBats"></div>
+      <h3 style="margin:12px 0 6px; color:var(--blue);">🏎️ Racing Cars</h3>
+      <div id="shopCars"></div>
+      <button class="big-btn btn-slate" style="width:100%; margin-top:10px;" onclick="showScreen('scrHome')">⬅ Back to Episodes</button>
+    </div>
+  </section>
+
+  <!-- QUIZ SCREEN -->
+  <section id="scrQuiz" class="screen">
+    <div class="stage-bar">
+      <span id="qzEpLabel">Ep 1</span>
+      <span id="qzRoundLabel">Round 1/6</span>
+      <span id="qzScoreLabel" style="color:var(--gold);">Score: 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="qzProgress" style="width:16%;"></div></div>
+
+    <div class="quiz-card">
+      <span class="subj-badge subj-EN" id="qzSubj">ENGLISH</span>
+      <h2 class="q-text" id="qzQuestion">Question...</h2>
+      <div class="opts" id="qzOpts"></div>
+      <div class="feedback" id="qzFeedback"></div>
+      <button class="big-btn btn-gold" id="btnStartAction" style="width:100%; margin-top:12px; display:none;">Play Action Round! ▶</button>
+    </div>
+  </section>
+
+  <!-- ACTION GAME SCREEN -->
+  <section id="scrAction" class="screen">
+    <div class="stage-bar">
+      <span id="actEpLabel">Ep 1</span>
+      <span id="actRoundLabel">Ball 1/6</span>
+      <span id="actScoreLabel" style="color:var(--gold);">Score: 0</span>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="460" height="330"></canvas>
+      <div class="power-banner" id="powerBanner">Standard Mode</div>
+    </div>
+    <div class="action-controls" id="actionControls"></div>
+  </section>
+
+  <!-- SUMMARY SCREEN -->
+  <section id="scrSummary" class="screen">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:44px;" id="sumTrophy">🏅</div>
+      <h2 style="margin:4px 0;" id="sumTitle">Episode Complete!</h2>
+      <div style="font-size:32px; letter-spacing:4px; margin:6px 0;" id="sumStars">⭐⭐⭐</div>
+      <div class="stats" style="justify-content:center; margin:10px 0;">
+        <span class="pill gold">🪙 +<span id="sumCoins">0</span></span>
+        <span class="pill" style="color:var(--green);">✅ <span id="sumCorrect">0</span>/6 Right</span>
+        <span class="pill" style="color:var(--blue);">🏆 <span id="sumScore">0</span> Pts</span>
+      </div>
+      <div class="fact-box" id="sumFact">💡 Tip of the Episode...</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="big-btn btn-slate" id="btnReplayEp">↺ Replay</button>
+        <button class="big-btn btn-green" id="btnNextEp">Next Episode ▶</button>
+      </div>
+      <button class="big-btn btn-slate" style="width:100%; margin-top:8px;" onclick="showScreen('scrHome')">🏠 All Episodes</button>
+    </div>
+  </section>
+
+  <!-- CERTIFICATE SCREEN -->
+  <section id="scrCert" class="screen">
+    <div class="cert">
+      <div style="font-size:48px;">🏆</div>
+      <div style="font-size:12px; letter-spacing:2px; color:#cbd5e1; font-weight:700;">CERTIFICATE OF ACHIEVEMENT</div>
+      <h2>TurboCricket Academy</h2>
+      <p style="margin:4px 0; color:#e2e8f0; font-size:13px;">Proudly awarded to</p>
+      <div class="kid" id="certName">Champion</div>
+      <p style="margin:6px 0; color:#e2e8f0; font-size:13px;" id="certStatus">Keep completing all 10 Episodes to become Grand Champion!</p>
+      <div class="badge-row">
+        <span class="pill star">⭐ <span id="certStars">0</span>/30 Stars</span>
+        <span class="pill gold">🪙 <span id="certCoins">0</span> Coins</span>
+        <span class="pill fire">🔥 Best <span id="certStreak">0</span></span>
+      </div>
+      <div class="badge-row">
+        <span class="pill" style="background:#1e3a8a;">🇬🇧 English</span>
+        <span class="pill" style="background:#7c2d12;">➗ Math</span>
+        <span class="pill" style="background:#581c87;">💻 IT & Safety</span>
+      </div>
+    </div>
+    <button class="big-btn btn-slate" style="width:100%; margin-top:12px;" onclick="showScreen('scrHome')">⬅ Back to Home</button>
+  </section>
+
+</div>
+
+<script>
+const EPISODES = [
+  { id: 1, mode: 'cricket', title: 'Gully Pitch Kickoff', sub: 'Warm-up Match', theme: '#065f46', fact: 'IT Safety Tip: Never share your password or OTP with anyone online — not even someone pretending to be a friend or game admin!' },
+  { id: 2, mode: 'racing',  title: 'City Street Sprint', sub: 'Urban Circuit', theme: '#1d4ed8', fact: 'Shortcut Power: Learning Ctrl+C (Copy), Ctrl+V (Paste), and Ctrl+Z (Undo) makes schoolwork 2x faster!' },
+  { id: 3, mode: 'cricket', title: 'Club Cup Challenge', sub: 'Afternoon Match', theme: '#0f766e', fact: 'Memory Tip: RAM is like your study desk (fast & temporary), while SSD/Hard Drive is like your bookshelf (permanent)!' },
+  { id: 4, mode: 'racing',  title: 'Desert Highway Rush', sub: 'Dune Express', theme: '#b45309', fact: 'Cyber Tip: A strong password mixes Big Letters, small letters, numbers & symbols — like Cr!cket#92_Run!' },
+  { id: 5, mode: 'cricket', title: 'Stadium Night Match', sub: 'Floodlight T20', theme: '#312e81', fact: 'Binary Fact: Every photo, game, and song inside a computer is stored using ONLY two digits: 0 and 1!' },
+  { id: 6, mode: 'racing',  title: 'Rainy Track Drift', sub: 'Wet Asphalt', theme: '#0369a1', fact: 'Safe Web Tip: Look for the padlock (HTTPS) in the address bar and never click suspicious free-gift popups!' },
+  { id: 7, mode: 'cricket', title: 'Super Over Thriller', sub: 'Last-Ball Tension', theme: '#9f1239', fact: 'Coding Fact: Fixing mistakes ("bugs") in a program is called Debugging — even NASA programmers debug every day!' },
+  { id: 8, mode: 'racing',  title: 'Mountain Hairpin GP', sub: 'Hill Climb', theme: '#4c1d95', fact: 'AI Smart Rule: AI is a great study helper, but always understand the lesson yourself and double-check important facts!' },
+  { id: 9, mode: 'cricket', title: 'Semi-Final Showdown', sub: 'Mega Stadium', theme: '#155e75', fact: 'Web Fact: Every website page (including this game you are playing right now!) is built using an .html file!' },
+  { id: 10, mode: 'finale', title: 'Grand Champion Cup', sub: 'Cricket + Racing Finale!', theme: '#92400e', fact: 'Digital Hero Rule: Turn on 2FA (Two-Factor Authentication), be kind online, and always tell parents if anything feels wrong!' }
+];
+
+const QUESTIONS = {
+  1: [
+    { s: "EN", q: "Choose the correct plural form of 'child':", o: ["childs","children","childes","childrens"], a: 1, t: "'Child' has an irregular plural: 'children'." },
+    { s: "EN", q: "Which word means the same (synonym) as 'happy'?", o: ["angry","joyful","tired","slow"], a: 1, t: "'Joyful' means very happy." },
+    { s: "MA", q: "Calculate 15 + 6 × 2 using BODMAS:", o: ["42","27","32","24"], a: 1, t: "Multiply first: 6 × 2 = 12, then 15 + 12 = 27." },
+    { s: "MA", q: "What is 144 ÷ 12?", o: ["11","12","13","14"], a: 1, t: "12 × 12 = 144, so 144 ÷ 12 = 12." },
+    { s: "IT", q: "Which part is called the 'brain' of the computer?", o: ["Monitor","CPU","Keyboard","Mouse"], a: 1, t: "The CPU processes instructions and calculations." },
+    { s: "IT", q: "SAFE RULE: A stranger online asks for your password. You should:", o: ["Share it quickly","Never share it & tell parents","Send half of it","Post it in group chat"], a: 1, t: "Passwords are secret! Never share them with strangers." }
+  ],
+  2: [
+    { s: "EN", q: "Fill in the blank: 'He ___ to school every day.'", o: ["go","goes","going","gone"], a: 1, t: "With 'he/she/it' in present tense, add -es: 'goes'." },
+    { s: "EN", q: "Which word is the opposite (antonym) of 'ancient'?", o: ["old","modern","dusty","weak"], a: 1, t: "'Ancient' means very old; 'modern' means new." },
+    { s: "MA", q: "What is 1/2 + 1/4?", o: ["2/6","3/4","1/6","2/4"], a: 1, t: "1/2 = 2/4, so 2/4 + 1/4 = 3/4." },
+    { s: "MA", q: "A square has sides of 5 cm. Find its perimeter:", o: ["10 cm","20 cm","25 cm","15 cm"], a: 1, t: "Perimeter = 4 × side = 4 × 5 = 20 cm." },
+    { s: "IT", q: "Which keyboard shortcut copies selected text on a PC?", o: ["Ctrl + V","Ctrl + C","Ctrl + X","Ctrl + Z"], a: 1, t: "Ctrl+C copies, Ctrl+V pastes, Ctrl+Z undoes." },
+    { s: "IT", q: "Which of these is an INPUT device?", o: ["Printer","Speaker","Keyboard","Monitor"], a: 2, t: "A keyboard sends data INTO the computer." }
+  ],
+  3: [
+    { s: "EN", q: "Pick the correct spelling: 'We stayed home ___ it rained.'", o: ["becoz","because","becuase","beacause"], a: 1, t: "Correct spelling is b-e-c-a-u-s-e." },
+    { s: "EN", q: "Find the adjective: 'The fast car won the race.'", o: ["car","fast","won","race"], a: 1, t: "'Fast' describes the noun 'car', so it is an adjective." },
+    { s: "MA", q: "What is 0.5 + 0.75?", o: ["1.15","1.25","0.80","1.35"], a: 1, t: "0.50 + 0.75 = 1.25." },
+    { s: "MA", q: "What is 3 × 0.4?", o: ["0.12","1.2","12","0.7"], a: 1, t: "3 × 4 = 12, with 1 decimal place = 1.2." },
+    { s: "IT", q: "What does RAM stand for?", o: ["Read All Memory","Random Access Memory","Rapid App Mode","Real Audio Music"], a: 1, t: "RAM holds active data temporarily while apps run." },
+    { s: "IT", q: "Which shortcut pastes copied text?", o: ["Ctrl + P","Ctrl + V","Ctrl + A","Ctrl + S"], a: 1, t: "Ctrl+V pastes what you copied with Ctrl+C." }
+  ],
+  4: [
+    { s: "EN", q: "Fill in the blank: 'The cat jumped ___ the table.'", o: ["on","at","between","intoing"], a: 0, t: "'On' correctly shows landing on top of the surface." },
+    { s: "EN", q: "What is the simple past tense of 'write'?", o: ["writed","wrote","written","writing"], a: 1, t: "Simple past tense of 'write' is 'wrote'." },
+    { s: "MA", q: "What is 25% of 80?", o: ["15","20","25","40"], a: 1, t: "25% = 1/4, and 80 ÷ 4 = 20." },
+    { s: "MA", q: "What is 10% of 250?", o: ["2.5","25","50","15"], a: 1, t: "Divide by 10 to find 10%: 250 ÷ 10 = 25." },
+    { s: "IT", q: "Which password is the STRONGEST and safest?", o: ["123456","ali123","Cr!cket#92_Run","password"], a: 2, t: "Strong passwords mix uppercase, lowercase, numbers & symbols." },
+    { s: "IT", q: "SAFE RULE: A popup says 'You won a free phone! Click now!' It is likely:", o: ["A real gift","A scam / phishing trick","A school quiz","A system update"], a: 1, t: "Too-good-to-be-true popups are scams. Close them safely!" }
+  ],
+  5: [
+    { s: "EN", q: "Which sentence uses the correct tense?", o: ["She play cricket.","She played cricket yesterday.","She playing yesterday.","She is play now."], a: 1, t: "'Yesterday' needs past tense: 'played'." },
+    { s: "EN", q: "Choose the synonym (same meaning) of 'brave':", o: ["scared","courageous","quiet","weak"], a: 1, t: "'Courageous' means brave and fearless." },
+    { s: "MA", q: "What is the LCM of 4 and 6?", o: ["2","12","18","24"], a: 1, t: "Multiples of 4: 4,8,12. Multiples of 6: 6,12. LCM = 12." },
+    { s: "MA", q: "What is the HCF (Greatest Common Factor) of 12 and 18?", o: ["3","6","9","36"], a: 1, t: "Largest number dividing both 12 and 18 evenly is 6." },
+    { s: "IT", q: "Computers understand data using ONLY two Binary digits:", o: ["1 and 2","0 and 1","0 and 9","2 and 4"], a: 1, t: "Binary uses only 0 (OFF) and 1 (ON)." },
+    { s: "IT", q: "In Binary, what decimal number is '10'?", o: ["1","2","10","5"], a: 1, t: "1×2 + 0×1 = 2! Binary counts: 0, 1, 10, 11." }
+  ],
+  6: [
+    { s: "EN", q: "Choose the opposite (antonym) of 'victory':", o: ["win","defeat","goal","prize"], a: 1, t: "'Defeat' means losing — opposite of 'victory'." },
+    { s: "EN", q: "Choose the correct article: 'I saw ___ elephant.'", o: ["a","an","two","some"], a: 1, t: "Use 'an' before vowel sounds like 'e' in elephant." },
+    { s: "MA", q: "How many degrees are in a right angle?", o: ["45°","90°","180°","360°"], a: 1, t: "A right angle forms an L-shape and equals 90°." },
+    { s: "MA", q: "Find the area of a rectangle (length 8 m, width 3 m):", o: ["11 m²","22 m²","24 m²","16 m²"], a: 2, t: "Area = length × width = 8 × 3 = 24 m²." },
+    { s: "IT", q: "What does the padlock icon (HTTPS) in a browser mean?", o: ["Free games","Encrypted connection","No internet","Slow site"], a: 1, t: "HTTPS encrypts data sent between you and the website." },
+    { s: "IT", q: "What is 'Phishing' in online safety?", o: ["Catching fish online","Fake messages stealing info","Digital painting","Cleaning a screen"], a: 1, t: "Phishing uses fake links/messages to steal passwords." }
+  ],
+  7: [
+    { s: "EN", q: "What does the idiom 'piece of cake' mean?", o: ["Birthday food","Very easy","Very expensive","Very loud"], a: 1, t: "'Piece of cake' means something very easy to do." },
+    { s: "EN", q: "Fill in the blank: 'They have lived here ___ 2020.'", o: ["for","since","at","during"], a: 1, t: "Use 'since' with a specific starting year/time." },
+    { s: "MA", q: "Simplify the ratio 6 : 9:", o: ["1 : 2","2 : 3","3 : 4","3 : 2"], a: 1, t: "Divide both numbers by 3: 6÷3 = 2, 9÷3 = 3 → 2 : 3." },
+    { s: "MA", q: "If 2 pens cost 10 AED, how much do 5 pens cost?", o: ["20 AED","25 AED","30 AED","15 AED"], a: 1, t: "1 pen = 5 AED, so 5 pens = 5 × 5 = 25 AED." },
+    { s: "IT", q: "A step-by-step set of instructions to solve a problem is an:", o: ["Monitor","Algorithm","Cable","Folder"], a: 1, t: "An algorithm is a clear step-by-step plan for computers." },
+    { s: "IT", q: "Finding and fixing errors in computer code is called:", o: ["Painting","Debugging","Printing","Charging"], a: 1, t: "Fixing coding mistakes ('bugs') is called debugging." }
+  ],
+  8: [
+    { s: "EN", q: "Pick the correct spelling of the word for nature around us:", o: ["enviroment","environment","envirnment","enviromnt"], a: 1, t: "Remember the 'n' before 'm': e-n-v-i-r-o-n-m-e-n-t." },
+    { s: "EN", q: "Identify the adverb: 'The batsman ran quickly.'", o: ["batsman","ran","quickly","the"], a: 2, t: "'Quickly' tells HOW he ran, so it is an adverb." },
+    { s: "MA", q: "Solve for x: x + 7 = 15", o: ["6","7","8","22"], a: 2, t: "Subtract 7 from both sides: x = 15 − 7 = 8." },
+    { s: "MA", q: "Solve for y: 3y = 21", o: ["6","7","8","18"], a: 1, t: "Divide both sides by 3: y = 21 ÷ 3 = 7." },
+    { s: "IT", q: "What does AI stand for?", o: ["Auto Internet","Artificial Intelligence","Active Input","App Icon"], a: 1, t: "AI helps computers recognize patterns and assist people." },
+    { s: "IT", q: "SAFE RULE: When using AI for studying, the smartest way is:", o: ["Copy blindly","Understand & double-check facts","Share home address","Trust everything 100%"], a: 1, t: "Always understand the topic and verify important facts!" }
+  ],
+  9: [
+    { s: "EN", q: "Change to Passive voice: 'Ali kicked the ball.'", o: ["The ball kicked Ali.","The ball was kicked by Ali.","Ali was kick ball.","Ball kicking by Ali."], a: 1, t: "Object becomes subject: 'The ball was kicked by Ali.'" },
+    { s: "EN", q: "Which word is a pronoun?", o: ["stadium","quickly","they","run"], a: 2, t: "'They' replaces a plural noun, so it is a pronoun." },
+    { s: "MA", q: "What is −4 + 9?", o: ["−13","5","−5","13"], a: 1, t: "Start at −4 and move 9 steps right → +5." },
+    { s: "MA", q: "Two angles of a triangle are 50° and 60°. Find the 3rd:", o: ["60°","70°","80°","90°"], a: 1, t: "Triangle angles total 180°: 180 − (50+60) = 70°." },
+    { s: "IT", q: "What does Wi-Fi allow devices to do?", o: ["Cool down","Connect to a network wirelessly","Charge faster","Print without ink"], a: 1, t: "Wi-Fi connects devices to a router without cables." },
+    { s: "IT", q: "Which file extension is used for web pages?", o: [".mp3",".html",".jpg",".wav"], a: 1, t: ".html files build web pages (just like this game!)." }
+  ],
+  10: [
+    { s: "EN", q: "Choose the grammatically correct sentence:", o: ["Its raining outside.","It's raining outside.","Its' raining outside.","It raining outside."], a: 1, t: "'It's' is the short form of 'It is'." },
+    { s: "EN", q: "Synonym (same meaning) of 'enormous':", o: ["tiny","huge","narrow","soft"], a: 1, t: "'Enormous' means extremely big or huge." },
+    { s: "MA", q: "What is 5² + 3?", o: ["13","28","18","25"], a: 1, t: "5² = 5 × 5 = 25, then 25 + 3 = 28." },
+    { s: "MA", q: "The sum of interior angles of any triangle is:", o: ["90°","180°","270°","360°"], a: 1, t: "All three angles inside any flat triangle add up to 180°." },
+    { s: "IT", q: "What does '2FA' (Two-Factor Authentication) add?", o: ["A faster mouse","An extra login security code","Bigger fonts","Dark mode"], a: 1, t: "2FA protects accounts with a second code on your phone." },
+    { s: "IT", q: "SAFE RULE: If you see cyberbullying or a suspicious link:", o: ["Click and argue","Ignore, block & tell parents","Forward to friends","Reply with phone number"], a: 1, t: "Stay safe online: block bullies & tell a trusted adult!" }
+  ]
+};
+
+const SHOP_BATS = [
+  { id: 'wood',    name: 'Classic Willow',   cost: 0,   color: '#d97706', bonus: 'Standard timing zone' },
+  { id: 'thunder', name: 'Thunder Bat ⚡',   cost: 150, color: '#38bdf8', bonus: 'Wider PERFECT zone!' },
+  { id: 'gold',    name: 'Golden Legend 👑', cost: 350, color: '#facc15', bonus: 'Huge zone + extra coins!' }
+];
+const SHOP_CARS = [
+  { id: 'red',  name: 'Turbo Red 🚗',     cost: 0,   color: '#ef4444', bonus: 'Reliable street racer' },
+  { id: 'neon', name: 'Neon Drift ⚡',    cost: 150, color: '#22d3ee', bonus: 'Faster steering & glow' },
+  { id: 'gold', name: 'Hyper Gold GT 👑', cost: 350, color: '#facc15', bonus: 'Golden trail + bonus coins!' }
+];
+
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(freq, dur, type = 'sine', vol = 0.12, slide = null) {
+  if (state.muted) return;
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, audioCtx.currentTime + dur);
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+const sfx = {
+  ok: () => { playTone(523,0.1,'triangle'); setTimeout(()=>playTone(659,0.1,'triangle'),80); setTimeout(()=>playTone(784,0.18,'triangle'),160); },
+  no: () => { playTone(220,0.16,'sawtooth',0.08,160); },
+  hit: () => { playTone(180,0.08,'square',0.15,60); setTimeout(()=>playTone(540,0.22,'triangle',0.1,880),50); },
+  six: () => { playTone(440,0.12,'triangle'); setTimeout(()=>playTone(554,0.12,'triangle'),90); setTimeout(()=>playTone(659,0.12,'triangle'),180); setTimeout(()=>playTone(880,0.3,'triangle'),270); },
+  coin: () => { playTone(987,0.07,'sine',0.1); setTimeout(()=>playTone(1318,0.14,'sine',0.1),60); },
+  crash: () => { playTone(130,0.22,'sawtooth',0.14,45); },
+  win: () => { [523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,0.22,'triangle',0.13),i*120)); }
+};
+
+const SAVE_KEY = 'turbocricket_v1';
+const defaultState = {
+  name: 'Champion', coins: 0, streak: 0, bestStreak: 0, muted: false,
+  stars: {}, unlocked: 1,
+  ownedBats: ['wood'], eqBat: 'wood',
+  ownedCars: ['red'],  eqCar: 'red'
+};
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    return raw ? Object.assign({}, defaultState, JSON.parse(raw)) : Object.assign({}, defaultState);
+  } catch { return Object.assign({}, defaultState); }
+}
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+  updateHud();
+}
+function totalStars() {
+  return Object.values(state.stars).reduce((a, b) => a + Number(b || 0), 0);
+}
+function updateHud() {
+  document.getElementById('hudCoins').textContent = state.coins;
+  document.getElementById('hudStars').textContent = totalStars();
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+}
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let rafId = null, actionActive = false;
+
+function stopLoop() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  actionActive = false;
+  window.onkeydown = null;
+  if (canvas) canvas.onclick = null;
+}
+
+function showScreen(id) {
+  stopLoop();
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'scrHome') renderHome();
+  if (id === 'scrShop') renderShop();
+  if (id === 'scrCert') renderCert();
+}
+
+function renderHome() {
+  document.getElementById('playerName').value = state.name === 'Champion' ? '' : state.name;
+  const grid = document.getElementById('epGrid');
+  grid.innerHTML = EPISODES.map(ep => {
+    const isUnlocked = ep.id <= state.unlocked;
+    const st = state.stars[ep.id] || 0;
+    const starsStr = '⭐'.repeat(st) + '☆'.repeat(3 - st);
+    const cls = ep.mode === 'finale' ? 'finale' : ep.mode;
+    const badge = ep.mode === 'cricket' ? '🏏 Cricket' : ep.mode === 'racing' ? '🏎️ Racing' : '🏏+🏎️ Double Finale';
+    return `
+      <div class="ep-card ${cls} ${isUnlocked ? '' : 'locked'}" onclick="tryStartEp(${ep.id})">
+        <div class="ep-top">
+          <span class="ep-tag">EP ${ep.id}</span>
+          <span class="ep-tag">${isUnlocked ? badge : '🔒 Locked'}</span>
+        </div>
+        <div class="ep-title">${ep.title}</div>
+        <div class="ep-sub">${ep.sub}</div>
+        <div class="ep-stars">${isUnlocked ? starsStr : 'Complete EP ' + (ep.id - 1)}</div>
+      </div>`;
+  }).join('');
+}
+
+function renderShop() {
+  document.getElementById('shopBats').innerHTML = SHOP_BATS.map(item => {
+    const owned = state.ownedBats.includes(item.id), eq = state.eqBat === item.id;
+    return `<div class="shop-item">
+      <div><strong>${item.name}</strong><div style="font-size:11.5px;color:var(--muted);">${item.bonus}</div></div>
+      <button class="big-btn ${eq ? 'btn-green' : owned ? 'btn-blue' : 'btn-gold'}" style="padding:7px 12px;font-size:12px;"
+        onclick="buyOrEquip('bat','${item.id}',${item.cost})">${eq ? 'Equipped ✓' : owned ? 'Equip' : '🪙 ' + item.cost}</button>
+    </div>`;
+  }).join('');
+  document.getElementById('shopCars').innerHTML = SHOP_CARS.map(item => {
+    const owned = state.ownedCars.includes(item.id), eq = state.eqCar === item.id;
+    return `<div class="shop-item">
+      <div><strong>${item.name}</strong><div style="font-size:11.5px;color:var(--muted);">${item.bonus}</div></div>
+      <button class="big-btn ${eq ? 'btn-green' : owned ? 'btn-blue' : 'btn-gold'}" style="padding:7px 12px;font-size:12px;"
+        onclick="buyOrEquip('car','${item.id}',${item.cost})">${eq ? 'Equipped ✓' : owned ? 'Equip' : '🪙 ' + item.cost}</button>
+    </div>`;
+  }).join('');
+}
+
+function buyOrEquip(kind, id, cost) {
+  const ownedKey = kind === 'bat' ? 'ownedBats' : 'ownedCars';
+  const eqKey = kind === 'bat' ? 'eqBat' : 'eqCar';
+  if (state[ownedKey].includes(id)) {
+    state[eqKey] = id; sfx.coin();
+  } else if (state.coins >= cost) {
+    state.coins -= cost; state[ownedKey].push(id); state[eqKey] = id; sfx.win();
+  } else {
+    sfx.no(); alert(`Need ${cost - state.coins} more coins! Play episodes to earn more.`); return;
+  }
+  saveState(); renderShop();
+}
+
+function renderCert() {
+  document.getElementById('certName').textContent = state.name || 'Champion';
+  document.getElementById('certStars').textContent = totalStars();
+  document.getElementById('certCoins').textContent = state.coins;
+  document.getElementById('certStreak').textContent = state.bestStreak;
+  const done = (state.stars[10] || 0) > 0;
+  document.getElementById('certStatus').textContent = done
+    ? '🎉 GRAND CHAMPION! Completed all 10 Episodes in English, Math & IT Safety!'
+    : `Completed ${Object.keys(state.stars).length}/10 Episodes — finish EP 10 to unlock Grand Champion title!`;
+}
+
+let curEp = null, roundIdx = 0, epScore = 0, epCorrect = 0, epCoins = 0, roundPower = false;
+
+function tryStartEp(id) {
+  initAudio();
+  if (id > state.unlocked) { sfx.no(); return; }
+  startEpisode(id);
+}
+
+function startEpisode(id) {
+  curEp = EPISODES.find(e => e.id === id);
+  roundIdx = 0; epScore = 0; epCorrect = 0; epCoins = 0; roundPower = false;
+  showQuizRound();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showQuizRound() {
+  showScreen('scrQuiz');
+  const item = QUESTIONS[curEp.id][roundIdx];
+  document.getElementById('qzEpLabel').textContent = `EP ${curEp.id}: ${curEp.title}`;
+  document.getElementById('qzRoundLabel').textContent = `Q ${roundIdx + 1}/6`;
+  document.getElementById('qzScoreLabel').textContent = `Pts: ${epScore}`;
+  document.getElementById('qzProgress').style.width = `${((roundIdx + 1) / 6) * 100}%`;
+
+  const sEl = document.getElementById('qzSubj');
+  sEl.className = `subj-badge subj-${item.s}`;
+  sEl.textContent = item.s === 'EN' ? '🇬🇧 ENGLISH' : item.s === 'MA' ? '➗ MATH' : '💻 IT & CYBER SAFETY';
+  document.getElementById('qzQuestion').textContent = item.q;
+
+  const fb = document.getElementById('qzFeedback');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  document.getElementById('btnStartAction').style.display = 'none';
+
+  const indexed = shuffle(item.o.map((txt, i) => ({ txt, isRight: i === item.a })));
+  const optsEl = document.getElementById('qzOpts');
+  const letters = ['A', 'B', 'C', 'D'];
+  optsEl.innerHTML = indexed.map((op, idx) =>
+    `<button class="opt-btn" data-ok="${op.isRight ? 1 : 0}"><span class="letter">${letters[idx]}</span><span>${escapeHtml(op.txt)}</span></button>`
+  ).join('');
+
+  optsEl.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      optsEl.querySelectorAll('.opt-btn').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.ok === '1') b.classList.add('correct');
+      });
+      if (btn.dataset.ok === '1') {
+        sfx.ok(); roundPower = true; epCorrect++;
+        state.streak++; if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        const coinGain = 15 + Math.min(state.streak, 5) * 3;
+        epCoins += coinGain; state.coins += coinGain; epScore += 50;
+        fb.className = 'feedback ok';
+        fb.innerHTML = `<strong>⚡ AWESOME! POWER UNLOCKED! (+${coinGain} 🪙)</strong><br/>${escapeHtml(item.t)}`;
+      } else {
+        btn.classList.add('wrong'); sfx.no(); roundPower = false; state.streak = 0;
+        fb.className = 'feedback no';
+        fb.innerHTML = `<strong>Good try! Keep learning 💪</strong><br/>${escapeHtml(item.t)}`;
+      }
+      saveState();
+      const nextMode = currentActionMode();
+      const goBtn = document.getElementById('btnStartAction');
+      goBtn.textContent = nextMode === 'cricket'
+        ? (roundPower ? '🏏 Play SUPER SIX Ball! ▶' : '🏏 Face the Ball! ▶')
+        : (roundPower ? '🏎️ Race with NITRO BOOST! ▶' : '🏎️ Start Race Sprint! ▶');
+      goBtn.style.display = 'flex';
+      goBtn.onclick = () => launchActionRound(nextMode);
+    };
+  });
+}
+
+function currentActionMode() {
+  if (curEp.mode === 'finale') return roundIdx % 2 === 0 ? 'cricket' : 'racing';
+  return curEp.mode;
+}
+
+let particles = [];
+function spawnBurst(x, y, color, count = 24) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 5;
+    particles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 2, life: 45 + Math.random()*25, c: color });
+  }
+}
+function updateParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life--;
+    ctx.globalAlpha = Math.max(0, p.life / 60);
+    ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function fillRoundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); ctx.fill();
+}
+
+function launchActionRound(mode) {
+  showScreen('scrAction');
+  particles = [];
+  document.getElementById('actEpLabel').textContent = `EP ${curEp.id}`;
+  document.getElementById('actRoundLabel').textContent = mode === 'cricket' ? `Ball ${roundIdx + 1}/6` : `Sprint ${roundIdx + 1}/6`;
+  document.getElementById('actScoreLabel').textContent = `Pts: ${epScore}`;
+  const pb = document.getElementById('powerBanner');
+  pb.className = roundPower ? 'power-banner boost' : 'power-banner';
+  pb.textContent = roundPower
+    ? (mode === 'cricket' ? '⚡ SUPER SIX POWER ON!' : '🔥 NITRO BOOST + SHIELD ON!')
+    : 'Standard Mode — Answer right next time for Power!';
+  if (mode === 'cricket') startCricketRound();
+  else startRacingRound();
+}
+
+function finishActionRound() {
+  stopLoop();
+  roundIdx++;
+  if (roundIdx < 6) showQuizRound();
+  else showSummary();
+}
+
+function startCricketRound() {
+  actionActive = true;
+  document.getElementById('actionControls').innerHTML = `<button class="ctrl-btn ctrl-hit" id="btnSwing">🏏 HIT THE BALL! (Tap / Space)</button>`;
+
+  const batObj = SHOP_BATS.find(b => b.id === state.eqBat) || SHOP_BATS[0];
+  const zoneBonus = state.eqBat === 'gold' ? 0.08 : state.eqBat === 'thunder' ? 0.045 : 0;
+  const perfectHalf = 0.07 + zoneBonus + (roundPower ? 0.04 : 0);
+  const speed = 0.0085 + curEp.id * 0.00055;
+
+  let t = 0, swung = false, resultText = '', resultColor = '#facc15', doneTimer = 0;
+  let ballHitX = 230, ballHitY = 250, ballVx = 0, ballVy = 0, batAngle = -0.7;
+
+  function doSwing() {
+    if (!actionActive || swung) return;
+    swung = true; batAngle = 0.9;
+    const diff = Math.abs(t - 0.92);
+    if (diff <= perfectHalf) {
+      const bonus = state.eqBat === 'gold' ? 10 : 0;
+      epScore += (roundPower ? 120 : 90) + bonus;
+      const cg = roundPower ? 25 : 15;
+      epCoins += cg; state.coins += cg;
+      resultText = roundPower ? 'SUPER SIX!! +6 RUNS! 🔥' : 'MASSIVE SIX!! +6! 🎉';
+      resultColor = '#facc15';
+      ballVx = (Math.random() > 0.5 ? 1 : -1) * 5.5; ballVy = -9.5;
+      spawnBurst(230, 235, '#facc15', 34); spawnBurst(230, 235, '#22c55e', 18);
+      sfx.six();
+    } else if (diff <= perfectHalf + 0.12) {
+      epScore += roundPower ? 80 : 60;
+      epCoins += 10; state.coins += 10;
+      resultText = 'GREAT FOUR! +4 RUNS! 💥'; resultColor = '#38bdf8';
+      ballVx = (Math.random() > 0.5 ? 1 : -1) * 6.5; ballVy = -5.5;
+      spawnBurst(230, 235, '#38bdf8', 22); sfx.hit();
+    } else if (diff <= perfectHalf + 0.25) {
+      epScore += 30; epCoins += 5; state.coins += 5;
+      resultText = 'GOOD SHOT! +2 RUNS!'; resultColor = '#4ade80';
+      ballVx = 3.2; ballVy = -3.2; sfx.hit();
+    } else {
+      resultText = roundPower ? 'SAVED! +1 Run (Power Shield)' : 'MISS! DOT BALL';
+      if (roundPower) epScore += 15;
+      resultColor = '#fb7185'; sfx.no();
+    }
+    saveState();
+    document.getElementById('actScoreLabel').textContent = `Pts: ${epScore}`;
+    ballHitX = 230; ballHitY = 235;
+  }
+
+  document.getElementById('btnSwing').onclick = doSwing;
+  window.onkeydown = (e) => { if (e.code === 'Space') { e.preventDefault(); doSwing(); } };
+
+  function frame() {
+    if (!actionActive) return;
+    const sky = ctx.createLinearGradient(0, 0, 0, 140);
+    sky.addColorStop(0, '#0b1026'); sky.addColorStop(1, curEp.theme);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, 460, 130);
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = 'rgba(255,255,210,0.75)';
+      ctx.beginPath(); ctx.arc(45 + i * 74, 28, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#15803d'; ctx.fillRect(0, 115, 460, 215);
+    ctx.fillStyle = '#166534'; ctx.fillRect(0, 155, 460, 34); ctx.fillRect(0, 225, 460, 38);
+    ctx.fillStyle = '#e7cfa0';
+    ctx.beginPath(); ctx.moveTo(195,118); ctx.lineTo(265,118); ctx.lineTo(325,330); ctx.lineTo(135,330); ctx.closePath(); ctx.fill();
+
+    const zoneAlpha = Math.abs(t - 0.92) <= perfectHalf ? 0.55 : 0.25;
+    ctx.fillStyle = `rgba(250,204,21,${zoneAlpha})`; ctx.fillRect(150, 238, 160, 26);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(155, 251); ctx.lineTo(305, 251); ctx.stroke();
+
+    ctx.fillStyle = '#fef08a';
+    [220, 230, 240].forEach(x => ctx.fillRect(x, 102, 4, 22));
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath(); ctx.arc(230, 96, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(223, 103, 14, 18);
+
+    if (!swung) {
+      t += speed;
+      const by = 115 + Math.pow(t, 1.35) * 145, br = 4 + t * 8;
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.beginPath(); ctx.ellipse(230, by + 6, br * 0.9, br * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = roundPower ? '#facc15' : '#ef4444';
+      ctx.beginPath(); ctx.arc(230, by, br, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(230, by, br * 0.65, 0.2, Math.PI - 0.2); ctx.stroke();
+      if (t >= 1.25) { swung = true; resultText = 'TOO LATE! BOWLED!'; resultColor = '#fb7185'; sfx.no(); }
+    } else {
+      ballHitX += ballVx; ballHitY += ballVy; ballVy += 0.12;
+      if (ballVy !== 0) {
+        ctx.fillStyle = roundPower ? '#facc15' : '#ef4444';
+        ctx.beginPath(); ctx.arc(ballHitX, ballHitY, 8, 0, Math.PI * 2); ctx.fill();
+      }
+      doneTimer++;
+    }
+
+    ctx.save(); ctx.translate(182, 248); ctx.rotate(batAngle);
+    ctx.fillStyle = batObj.color; ctx.fillRect(0, -6, 52, 13);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(-14, -4, 15, 8);
+    ctx.restore();
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(156, 224, 22, 34);
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(167, 214, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde68a'; [216, 230, 244].forEach(x => ctx.fillRect(x, 266, 6, 44));
+
+    ctx.fillStyle = 'rgba(15,23,42,0.8)'; ctx.fillRect(422, 70, 20, 190);
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(422, 195, 20, 32);
+    const markerY = Math.min(256, 70 + (Math.min(t, 1.2) / 1.2) * 185);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(418, markerY - 4, 28, 8);
+
+    updateParticles();
+
+    if (swung) {
+      ctx.fillStyle = 'rgba(15,23,42,0.86)'; ctx.fillRect(40, 145, 380, 56);
+      ctx.strokeStyle = resultColor; ctx.lineWidth = 3; ctx.strokeRect(40, 145, 380, 56);
+      ctx.fillStyle = resultColor; ctx.font = 'bold 24px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(resultText, 230, 181);
+      if (doneTimer > 82) { finishActionRound(); return; }
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Tap HIT when ball enters YELLOW line!', 230, 318);
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+  rafId = requestAnimationFrame(frame);
+}
+
+function startRacingRound() {
+  actionActive = true;
+  document.getElementById('actionControls').innerHTML = `
+    <button class="ctrl-btn ctrl-steer" id="btnLeft">⬅️ LEFT</button>
+    <button class="ctrl-btn ctrl-steer" id="btnRight">RIGHT ➡️</button>`;
+
+  const carObj = SHOP_CARS.find(c => c.id === state.eqCar) || SHOP_CARS[0];
+  const lanes = [125, 230, 335];
+  let lane = 1, playerX = lanes[1], roadY = 0, frames = 0, maxFrames = 380;
+  const baseSpeed = 5.4 + curEp.id * 0.35 + (roundPower ? 2.4 : 0);
+  let obstacles = [], coins = [], sprintCoins = 0, bumps = 0;
+
+  function move(dir) { lane = Math.max(0, Math.min(2, lane + dir)); }
+  document.getElementById('btnLeft').onclick = () => move(-1);
+  document.getElementById('btnRight').onclick = () => move(1);
+  window.onkeydown = (e) => { if (e.key === 'ArrowLeft') move(-1); if (e.key === 'ArrowRight') move(1); };
+  canvas.onclick = (e) => {
+    const r = canvas.getBoundingClientRect();
+    move((e.clientX - r.left) < r.width / 2 ? -1 : 1);
+  };
+
+  function drawCar(x, y, color, isPlayer) {
+    ctx.save(); ctx.translate(x, y);
+    if (isPlayer && roundPower) {
+      ctx.fillStyle = 'rgba(250,204,21,0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 0, 33, 44, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.moveTo(-10, 28); ctx.lineTo(0, 48 + Math.random()*12); ctx.lineTo(10, 28); ctx.fill();
+    }
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-23,-20,7,15); ctx.fillRect(16,-20,7,15); ctx.fillRect(-23,8,7,15); ctx.fillRect(16,8,7,15);
+    ctx.fillStyle = color; fillRoundRect(-19, -28, 38, 56, 10);
+    ctx.fillStyle = '#bae6fd'; ctx.fillRect(-13, -14, 26, 14);
+    ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(-3, -27, 6, 54);
+    ctx.restore();
+  }
+
+  function frame() {
+    if (!actionActive) return;
+    frames++;
+    roadY = (roadY + baseSpeed * 1.4) % 50;
+    const steerRate = (state.eqCar === 'neon' || state.eqCar === 'gold') ? 0.28 : 0.19;
+    playerX += (lanes[lane] - playerX) * steerRate;
+
+    ctx.fillStyle = curEp.id === 4 ? '#d97706' : curEp.id === 8 ? '#312e81' : '#14532d';
+    ctx.fillRect(0, 0, 460, 330);
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(72, 0, 316, 330);
+    for (let y = -50; y < 380; y += 50) {
+      ctx.fillStyle = (Math.floor((y + roadY) / 50) % 2 === 0) ? '#ef4444' : '#fff';
+      ctx.fillRect(62, y + roadY, 10, 26); ctx.fillRect(388, y + roadY, 10, 26);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(175, y + roadY, 6, 26); ctx.fillRect(279, y + roadY, 6, 26);
+    }
+
+    if (frames % Math.max(38, 62 - curEp.id * 2) === 0) {
+      const oLane = Math.floor(Math.random() * 3);
+      obstacles.push({ x: lanes[oLane], y: -40, c: ['#64748b','#a855f7','#06b6d4'][Math.floor(Math.random()*3)] });
+      coins.push({ x: lanes[(oLane + 1 + Math.floor(Math.random() * 2)) % 3], y: -40 });
+    }
+
+    for (let i = coins.length - 1; i >= 0; i--) {
+      const c = coins[i]; c.y += baseSpeed;
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(c.x, c.y, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#78350f'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('★', c.x, c.y + 4);
+      if (Math.abs(c.x - playerX) < 30 && Math.abs(c.y - 262) < 34) {
+        const gain = state.eqCar === 'gold' ? 10 : 5;
+        sprintCoins += gain; state.coins += gain; epCoins += gain; epScore += 20;
+        spawnBurst(c.x, c.y, '#facc15', 10); sfx.coin(); updateHud();
+        document.getElementById('actScoreLabel').textContent = `Pts: ${epScore}`;
+        coins.splice(i, 1);
+      } else if (c.y > 370) coins.splice(i, 1);
+    }
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i]; o.y += baseSpeed * 0.85;
+      drawCar(o.x, o.y, o.c, false);
+      if (Math.abs(o.x - playerX) < 34 && Math.abs(o.y - 262) < 48) {
+        if (roundPower) { spawnBurst(o.x, o.y, '#38bdf8', 16); sfx.hit(); epScore += 10; }
+        else { bumps++; spawnBurst(o.x, o.y, '#f43f5e', 16); sfx.crash(); }
+        obstacles.splice(i, 1);
+      } else if (o.y > 370) obstacles.splice(i, 1);
+    }
+
+    drawCar(playerX, 262, carObj.color, true);
+    updateParticles();
+
+    const pct = Math.min(1, frames / maxFrames);
+    ctx.fillStyle = 'rgba(15,23,42,0.8)'; ctx.fillRect(16, 12, 160, 14);
+    ctx.fillStyle = roundPower ? '#facc15' : '#22c55e'; ctx.fillRect(18, 14, 156 * pct, 10);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'right';
+    ctx.fillText(`+${sprintCoins} 🪙`, 444, 24);
+
+    if (frames >= maxFrames) {
+      epScore += (bumps === 0 ? 70 : 35);
+      saveState(); finishActionRound(); return;
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+  rafId = requestAnimationFrame(frame);
+}
+
+function showSummary() {
+  showScreen('scrSummary');
+  const earnedStars = epCorrect >= 5 ? 3 : epCorrect >= 3 ? 2 : 1;
+  if (earnedStars > (state.stars[curEp.id] || 0)) state.stars[curEp.id] = earnedStars;
+  if (curEp.id >= state.unlocked && curEp.id < 10) state.unlocked = curEp.id + 1;
+  const bonus = earnedStars * 15;
+  epCoins += bonus; state.coins += bonus;
+  saveState(); sfx.win();
+
+  document.getElementById('sumTrophy').textContent = curEp.id === 10 ? '🏆' : earnedStars === 3 ? '🥇' : '🏅';
+  document.getElementById('sumTitle').textContent = curEp.id === 10
+    ? `🎉 ${state.name}, GRAND CHAMPION!` : `EP ${curEp.id} Complete!`;
+  document.getElementById('sumStars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+  document.getElementById('sumCoins').textContent = epCoins;
+  document.getElementById('sumCorrect').textContent = epCorrect;
+  document.getElementById('sumScore').textContent = epScore;
+  document.getElementById('sumFact').innerHTML = `<strong>💡 Episode ${curEp.id} Lesson:</strong><br/>${curEp.fact}`;
+
+  const nextBtn = document.getElementById('btnNextEp');
+  if (curEp.id < 10) {
+    nextBtn.textContent = `Episode ${curEp.id + 1} ▶`;
+    nextBtn.onclick = () => startEpisode(curEp.id + 1);
+  } else {
+    nextBtn.textContent = '🏆 View Certificate';
+    nextBtn.onclick = () => showScreen('scrCert');
+  }
+  document.getElementById('btnReplayEp').onclick = () => startEpisode(curEp.id);
+}
+
+document.getElementById('btnHomeTop').onclick = () => showScreen('scrHome');
+document.getElementById('btnOpenShop').onclick = () => showScreen('scrShop');
+document.getElementById('btnOpenCert').onclick = () => showScreen('scrCert');
+document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; saveState(); };
+document.getElementById('btnSaveName').onclick = () => {
+  const n = document.getElementById('playerName').value.trim();
+  state.name = n || 'Champion';
+  saveState(); sfx.ok();
+  document.getElementById('btnSaveName').textContent = 'Saved ✓';
+  setTimeout(() => document.getElementById('btnSaveName').textContent = 'Save', 1200);
+};
+
+updateHud();
+renderHome();
+</script>
+</body>
+</html>
